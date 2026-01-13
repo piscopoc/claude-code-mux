@@ -29,6 +29,9 @@ enum Commands {
         /// Port to listen on
         #[arg(short, long)]
         port: Option<u16>,
+        /// Host to bind to
+        #[arg(short, long)]
+        host: Option<String>,
     },
     /// Stop the router service
     Stop,
@@ -60,12 +63,17 @@ async fn main() -> anyhow::Result<()> {
     let config = cli::AppConfig::from_file(&config_path)?;
 
     match cli.command {
-        Commands::Start { port } => {
+        Commands::Start { port, host } => {
             let mut config = config;
 
             // Override port if specified
             if let Some(port) = port {
                 config.server.port = port;
+            }
+
+            // Override host if specified
+            if let Some(host) = host {
+                config.server.host = host;
             }
 
             // Write PID file
