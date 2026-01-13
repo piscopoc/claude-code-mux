@@ -1,0 +1,50 @@
+services:
+  ccm:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ccm:latest
+    container_name: ccm-prod
+    restart: always
+    ports:
+      - "13456:13456"
+    environment:
+      # Override any environment variables here
+      # - CCM_LOG_LEVEL=info
+    env_file:
+      - .env
+    command: ["--host", "0.0.0.0", "--port", "13456"]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:13456/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    volumes:
+      # Persist config directory
+      - ccm-config:/root/.claude-code-mux
+      # Optional: Mount custom config
+      # - ./config/custom.toml:/root/.claude-code-mux/config.toml:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+    networks:
+      - ccm-network
+
+volumes:
+  ccm-config:
+    driver: local
+
+networks:
+  ccm-network:
+    driver: bridge

@@ -26,3 +26,7 @@ logs/
 
 # Other
 .serena
+
+# Docker Compose overrides (local development)
+docker-compose.override.yml
+docker-compose.local.yml
