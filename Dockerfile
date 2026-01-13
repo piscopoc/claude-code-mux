@@ -1,8 +1,8 @@
-FROM rust:1-bookworm as builder
+FROM rust:1-bookworm AS builder
 
 WORKDIR /usr/src/app
 
-COPY Cargo.toml Cargo.lock ./
+COPY Cargo.toml* ./
 RUN mkdir src benches && \
     echo "fn main() {}" > src/main.rs && \
     echo "fn main() {}" > benches/routing.rs && \
